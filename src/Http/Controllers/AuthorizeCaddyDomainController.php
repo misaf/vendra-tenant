@@ -6,11 +6,11 @@ namespace Misaf\VendraTenant\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Misaf\VendraTenant\Services\DomainTenantFinder;
+use Misaf\VendraTenant\Contracts\HostTenantFinder;
 
 final readonly class AuthorizeCaddyDomainController
 {
-    public function __construct(private DomainTenantFinder $tenantFinder) {}
+    public function __construct(private HostTenantFinder $tenantFinder) {}
 
     public function __invoke(Request $request): Response
     {
@@ -29,7 +29,7 @@ final readonly class AuthorizeCaddyDomainController
         );
 
         abort_if(
-            null === $this->tenantFinder->findForHost(mb_strtolower($domain)),
+            $this->tenantFinder->findForHost(mb_strtolower($domain)) === null,
             Response::HTTP_NOT_FOUND,
         );
 

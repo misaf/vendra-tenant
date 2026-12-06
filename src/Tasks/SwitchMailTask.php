@@ -6,7 +6,7 @@ namespace Misaf\VendraTenant\Tasks;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
-use Misaf\VendraTenant\Models\Tenant;
+use Misaf\VendraTenant\Contracts\TenantContract;
 use Spatie\Multitenancy\Contracts\IsTenant;
 use Spatie\Multitenancy\Tasks\SwitchTenantTask;
 
@@ -17,13 +17,13 @@ final class SwitchMailTask implements SwitchTenantTask
     /**
      * @var array<mixed>
      */
-    private array $originalMailers;
+    private readonly array $originalMailers;
 
-    private string $originalDefaultDriver;
+    private readonly string $originalDefaultDriver;
 
-    private string $originalFromAddress;
+    private readonly string $originalFromAddress;
 
-    private string $originalFromName;
+    private readonly string $originalFromName;
 
     public function __construct()
     {
@@ -35,7 +35,7 @@ final class SwitchMailTask implements SwitchTenantTask
 
     public function forgetCurrent(): void
     {
-        if (null !== $this->currentTenantMailer) {
+        if ($this->currentTenantMailer !== null) {
             Mail::purge($this->currentTenantMailer);
 
             $this->currentTenantMailer = null;
@@ -47,16 +47,17 @@ final class SwitchMailTask implements SwitchTenantTask
         Mail::alwaysFrom($this->originalFromAddress, $this->originalFromName);
     }
 
-    /**
-     * @param  Tenant  $tenant
-     */
     public function makeCurrent(IsTenant $tenant): void
     {
-        $this->currentTenantMailer = $tenant->slug;
+        if (! $tenant instanceof TenantContract) {
+            return;
+        }
+
+        $this->currentTenantMailer = $tenant->getTenantSlug();
 
         Config::set("mail.mailers.{$this->currentTenantMailer}", Config::array('mail.mailers.smtp'));
 
         Mail::setDefaultDriver($this->currentTenantMailer);
-        Mail::alwaysFrom('support@example.com', "{$tenant->name} [Support]");
+        Mail::alwaysFrom('support@example.com', "{$tenant->getTenantName()} [Support]");
     }
 }
