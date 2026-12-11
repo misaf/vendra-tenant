@@ -7,6 +7,7 @@ namespace Misaf\VendraTenant\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Misaf\VendraTenant\Contracts\HostTenantFinder;
+use Spatie\Multitenancy\Contracts\IsTenant;
 
 final readonly class AuthorizeCaddyDomainController
 {
@@ -29,7 +30,7 @@ final readonly class AuthorizeCaddyDomainController
         );
 
         abort_if(
-            $this->tenantFinder->findForHost(mb_strtolower($domain)) === null,
+            ! $this->tenantFinder->findForHost(mb_strtolower($domain)) instanceof IsTenant,
             Response::HTTP_NOT_FOUND,
         );
 

@@ -7,6 +7,7 @@ namespace Misaf\VendraTenant\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Model;
 use Misaf\VendraSupport\Contracts\TenantResolver;
 use Misaf\VendraTenant\Actions\EnableTenancyAction;
 use Misaf\VendraTenant\Support\PendingTenantTables;
@@ -29,7 +30,7 @@ final class EnableTenancyCommand extends Command
     {
         $tenant = $this->tenantResolver->findByKeyOrSlug((string) $this->argument('tenant'));
 
-        if ($tenant === null) {
+        if (! $tenant instanceof Model) {
             $this->error('The requested tenant could not be found.');
 
             return self::FAILURE;

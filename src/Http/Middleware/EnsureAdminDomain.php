@@ -7,6 +7,7 @@ namespace Misaf\VendraTenant\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Misaf\VendraTenant\Contracts\HostTenantFinder;
+use Spatie\Multitenancy\Contracts\IsTenant;
 use Symfony\Component\HttpFoundation\Response;
 
 final readonly class EnsureAdminDomain
@@ -20,7 +21,7 @@ final readonly class EnsureAdminDomain
     {
         $tenant = $this->tenantFinder->findForAdminHost($request->getHost());
 
-        abort_if($tenant === null, Response::HTTP_NOT_FOUND);
+        abort_if(! $tenant instanceof IsTenant, Response::HTTP_NOT_FOUND);
 
         if (! $tenant->isCurrent()) {
             $tenant->makeCurrent();
